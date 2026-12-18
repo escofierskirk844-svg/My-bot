@@ -30,7 +30,7 @@ main{max-width:1050px;margin:auto;padding:22px 16px}.notice{background:#251d31;b
 <body>
 <header><div><div class="logo">MY BOT</div><div class="tag">your private character chat</div></div><button class="secondary" id="privacyBtn">Privacy</button></header>
 <main>
-<div class="notice"><b>Private starter version:</b> chats are stored in this browser only. Don't enter sensitive personal information. AI replies need a securely connected model service; this starter won't send your messages anywhere yet.</div>
+<div class="notice"><b>Private starter version:</b> chats are stored in this browser only. Don't enter sensitive personal information. AI replies are sent to the AI provider through your Cloudflare Worker to generate responses. There is no login or encryption yet.</div>
 <div class="grid">
 <aside class="card side">
 <h2>Your characters</h2>
@@ -43,7 +43,7 @@ main{max-width:1050px;margin:auto;padding:22px 16px}.notice{background:#251d31;b
 <div class="chathead"><div><h2 id="chatName">Adrian</h2><div class="muted" id="chatDesc" style="font-size:12px">Reserved, witty, secretly caring</div></div><span class="tag">PRIVATE</span></div>
 <div class="messages" id="messages"></div>
 <div class="composer"><textarea id="messageInput" placeholder="Message your character… (Enter to send, Shift+Enter for a new line)"></textarea><button class="send" id="sendBtn">Send</button></div>
-<div class="small" id="status">Demo mode: connect an AI endpoint to enable generated replies.</div>
+<div class="small" id="status">Connected to your AI service.</div>
 </section>
 </div>
 </main>
@@ -54,7 +54,7 @@ main{max-width:1050px;margin:auto;padding:22px 16px}.notice{background:#251d31;b
 <div style="display:flex;gap:8px;justify-content:flex-end"><button class="secondary" id="cancelCreate">Cancel</button><button class="primary" id="saveCreate">Create</button></div>
 </div></div>
 <script>
-const AI_ENDPOINT = "PASTE_YOUR_WORKER_URL_HERE";
+const AI_ENDPOINT = "https://mybot.escofierskirk844.workers.dev";
 const starter=[{id:"adrian",name:"Adrian",emoji:"🖤",description:"Reserved, witty, secretly caring",prompt:"You are Adrian, a fictional adult character. You are reserved, witty, and secretly caring. Keep replies natural and conversational. Match the user's message length; short messages should usually get short replies. Stay in character."},{id:"mira",name:"Mira",emoji:"🌙",description:"Warm, playful, imaginative",prompt:"You are Mira, a fictional adult character. You are warm, playful, and imaginative. Keep replies natural and conversational. Match the user's message length; short messages should usually get short replies. Stay in character."}];
 let chars=JSON.parse(localStorage.getItem("mybot_chars")||"null")||starter;
 let active=localStorage.getItem("mybot_active")||chars[0].id;
@@ -68,7 +68,6 @@ function renderMessages(){let box=$("messages");box.innerHTML="";let arr=chats[a
 function addBubble(role,text,store=true){let d=document.createElement("div");d.className="bubble "+(role==="user"?"user":"bot");d.textContent=text;$("messages").appendChild(d);$("messages").scrollTop=$("messages").scrollHeight;if(store){(chats[active]??=[]).push({role,text});save()}}
 async function send(){
 let text=$("messageInput").value.trim(); if(!text)return;
-if(const AI_ENDPOINT = "https://mybot.escofierskirk844.workers.dev";){alert("Paste your Cloudflare Worker URL into index.html first.");return;}
 $("messageInput").value=""; addBubble("user",text); $("sendBtn").disabled=true; $("status").textContent="Thinking…";
 try {
  const history=(chats[active]||[]).slice(-24).map(m=>({role:m.role==="bot"?"assistant":"user",content:m.text}));
