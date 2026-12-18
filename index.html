@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d18">
+<title>MY BOT</title>
+<style>
+:root{--bg:#100d18;--panel:#191423;--panel2:#211a2e;--text:#f7f1ff;--muted:#b8adc7;--accent:#c59cff;--line:#342a43}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer}
+header{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#120f1b;position:sticky;top:0;z-index:2}
+.logo{font-weight:800;letter-spacing:2px;color:var(--accent);font-size:20px}.tag{font-size:12px;color:var(--muted)}
+main{max-width:1050px;margin:auto;padding:22px 16px}.notice{background:#251d31;border:1px solid #49365e;border-radius:14px;padding:12px 14px;color:#e4d8f2;font-size:13px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:290px 1fr;gap:18px}.card,.chat{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.side{padding:16px}.side h2,.chathead h2{margin:0 0 12px;font-size:17px}.muted{color:var(--muted)}
+.character{width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:12px;border-radius:13px;margin:7px 0}
+.character.active{border-color:var(--accent);background:#30233f}.avatar{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#49365e;margin-right:10px;vertical-align:middle;font-size:20px}
+.charname{font-weight:700}.charinfo{display:block;color:var(--muted);font-size:12px;margin-left:50px;margin-top:-5px}
+.primary,.send{background:var(--accent);color:#1b1226;border:0;border-radius:12px;padding:10px 14px;font-weight:700}
+.secondary{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.full{width:100%;margin-top:10px}.chat{min-height:650px;display:flex;flex-direction:column}.chathead{padding:17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.messages{padding:18px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:430px}
+.bubble{max-width:82%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{background:var(--panel2);align-self:flex-start;border-bottom-left-radius:5px}.user{background:#49365e;align-self:flex-end;border-bottom-right-radius:5px}
+.composer{padding:14px;border-top:1px solid var(--line);display:flex;gap:9px}.composer textarea{resize:none;min-height:46px;max-height:120px;flex:1;background:#120f1b;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px;outline:none}
+.small{font-size:12px;color:var(--muted);padding:0 15px 13px}.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modalbox{width:min(480px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.modalbox input,.modalbox textarea{width:100%;background:#120f1b;color:white;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0 12px}.modalbox textarea{min-height:90px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.chat{min-height:70vh}.messages{min-height:45vh}.side{order:0}.chat{order:1}.tag{display:none}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">MY BOT</div><div class="tag">your private character chat</div></div><button class="secondary" id="privacyBtn">Privacy</button></header>
+<main>
+<div class="notice"><b>Private starter version:</b> chats are stored in this browser only. Don't enter sensitive personal information. AI replies need a securely connected model service; this starter won't send your messages anywhere yet.</div>
+<div class="grid">
+<aside class="card side">
+<h2>Your characters</h2>
+<div id="characterList"></div>
+<button class="primary full" id="createBtn">＋ Create character</button>
+<button class="secondary full" id="clearBtn">Clear this chat</button>
+<p class="muted" style="font-size:12px;margin-top:16px">Your chats stay in this browser unless you clear site data. They won't automatically sync to another device.</p>
+</aside>
+<section class="chat">
+<div class="chathead"><div><h2 id="chatName">Adrian</h2><div class="muted" id="chatDesc" style="font-size:12px">Reserved, witty, secretly caring</div></div><span class="tag">PRIVATE</span></div>
+<div class="messages" id="messages"></div>
+<div class="composer"><textarea id="messageInput" placeholder="Message your character… (Enter to send, Shift+Enter for a new line)"></textarea><button class="send" id="sendBtn">Send</button></div>
+<div class="small" id="status">Demo mode: connect an AI endpoint to enable generated replies.</div>
+</section>
+</div>
+</main>
+<div class="modal" id="modal"><div class="modalbox">
+<h2>Create a character</h2>
+<label>Name</label><input id="newName" maxlength="40" placeholder="e.g. Adrian">
+<label>Personality / instructions</label><textarea id="newPrompt" maxlength="1200" placeholder="Describe their personality, speaking style, background, and scenario."></textarea>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="secondary" id="cancelCreate">Cancel</button><button class="primary" id="saveCreate">Create</button></div>
+</div></div>
+<script>
+const starter=[{id:"adrian",name:"Adrian",emoji:"🖤",description:"Reserved, witty, secretly caring",prompt:"You are Adrian, a fictional adult character. You are reserved, witty, and secretly caring. Keep replies natural and conversational. Match the user's message length; short messages should usually get short replies. Stay in character."},{id:"mira",name:"Mira",emoji:"🌙",description:"Warm, playful, imaginative",prompt:"You are Mira, a fictional adult character. You are warm, playful, and imaginative. Keep replies natural and conversational. Match the user's message length; short messages should usually get short replies. Stay in character."}];
+let chars=JSON.parse(localStorage.getItem("mybot_chars")||"null")||starter;
+let active=localStorage.getItem("mybot_active")||chars[0].id;
+let chats=JSON.parse(localStorage.getItem("mybot_chats")||"{}");
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("mybot_chars",JSON.stringify(chars));localStorage.setItem("mybot_active",active);localStorage.setItem("mybot_chats",JSON.stringify(chats))}
+function current(){return chars.find(c=>c.id===active)||chars[0]}
+function renderChars(){$("characterList").innerHTML="";chars.forEach(c=>{let b=document.createElement("button");b.className="character"+(c.id===active?" active":"");b.innerHTML=`<span class="avatar">${c.emoji||"🤖"}</span><span class="charname"></span><span class="charinfo"></span>`;b.querySelector(".charname").textContent=c.name;b.querySelector(".charinfo").textContent=c.description||"Your character";b.onclick=()=>{active=c.id;save();render()};$("characterList").appendChild(b)})}
+function render(){let c=current();$("chatName").textContent=c.name;$("chatDesc").textContent=c.description||"Your character";renderChars();renderMessages()}
+function renderMessages(){let box=$("messages");box.innerHTML="";let arr=chats[active]||[];if(!arr.length){addBubble("bot",`Hi. I'm ${current().name}. What would you like to talk about?` ,false)}else arr.forEach(m=>addBubble(m.role,m.text,false));box.scrollTop=box.scrollHeight}
+function addBubble(role,text,store=true){let d=document.createElement("div");d.className="bubble "+(role==="user"?"user":"bot");d.textContent=text;$("messages").appendChild(d);$("messages").scrollTop=$("messages").scrollHeight;if(store){(chats[active]??=[]).push({role,text});save()}}
+async function send(){let text=$("messageInput").value.trim();if(!text)return;$("messageInput").value="";addBubble("user",text);$("status").textContent="Demo mode: your message is saved in this browser, but no AI service is connected.";addBubble("bot","This is the MY BOT preview. To get real AI replies, we'll connect a free-tier AI service through a private backend so your API key isn't exposed.") }
+$("sendBtn").onclick=send;$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("createBtn").onclick=()=>$("modal").style.display="flex";$("cancelCreate").onclick=()=>$("modal").style.display="none";
+$("saveCreate").onclick=()=>{let name=$("newName").value.trim(),prompt=$("newPrompt").value.trim();if(!name||!prompt)return alert("Add a name and personality first.");let c={id:"c"+Date.now(),name,emoji:"✨",description:prompt.slice(0,70),prompt};chars.push(c);active=c.id;$("newName").value="";$("newPrompt").value="";$("modal").style.display="none";save();render()};
+$("clearBtn").onclick=()=>{if(confirm("Delete this character's chat from this browser?")){chats[active]=[];save();renderMessages()}};
+$("privacyBtn").onclick=()=>alert("This preview stores character profiles and chat messages in localStorage in this browser. It has no login or cloud sync. Anyone using this browser profile may be able to access it. Avoid sensitive information.");
+render();
+</script>
+</body></html>
